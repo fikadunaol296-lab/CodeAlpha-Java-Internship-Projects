@@ -27,7 +27,11 @@ public class Chatbot {
     private static final double THRESHOLD = 0.45;
     private static final Path LEARNED_FILE = Paths.get("chatbot_learned.txt");
     private static final Pattern NAME_PATTERN =
-            Pattern.compile("(?i)\\b(?:my name is|call me)\\s+([A-Za-z][A-Za-z'-]*)");
+            Pattern.compile("(?i)^(?:my name is|call me)\\s+([A-Za-z][A-Za-z'-]*)\\b");
+    private static final Pattern NON_NAME_REQUEST_PATTERN =
+            Pattern.compile("(?i)\\bcall me (?:later|back|again|tomorrow)\\b");
+    private static final Set<String> NON_NAME_VALUES = Set.of(
+            "later", "back", "again", "tomorrow", "please", "maybe", "when");
     private static final Pattern LEARN_PATTERN =
             Pattern.compile("(?is)^learn\\s+(.+?)\\s*=\\s*(.+)$");
 
@@ -65,13 +69,18 @@ public class Chatbot {
         }
         String text = input.trim();
 
+        if (NON_NAME_REQUEST_PATTERN.matcher(text).find()) {
+            return "I'm not sure I understand. Try asking about the internship tasks, certificate, GitHub, "
+                    + "or Java concepts. Type 'help' for ideas, or teach me: learn <question> = <answer>";
+        }
+
         Matcher learn = LEARN_PATTERN.matcher(text);
         if (learn.matches()) {
             return learn(learn.group(1).trim(), learn.group(2).trim());
         }
 
         Matcher nameMatch = NAME_PATTERN.matcher(text);
-        if (nameMatch.find()) {
+        if (nameMatch.lookingAt() && !NON_NAME_VALUES.contains(nameMatch.group(1).toLowerCase(Locale.ROOT))) {
             String n = nameMatch.group(1);
             userName = Character.toUpperCase(n.charAt(0)) + n.substring(1);
             return "Nice to meet you, " + userName + "!";
@@ -98,9 +107,14 @@ public class Chatbot {
 
     /** Returns the intent whose example phrase is most similar to the text, or null if none is close enough. */
     KnowledgeBase.Intent findBestIntent(String text) {
-        Map<String, Double> query = vectorize(TextProcessor.process(text));
+        List<String> tokens = TextProcessor.process(text);
+        Map<String, Double> query = vectorize(tokens);
         if (query.isEmpty()) return null;
-        double queryNorm = norm(query);
+        long unknownTerms = tokens.stream().filter(token -> !idf.containsKey(token)).count();
+        double maxIdf = Math.log(index.size() + 1.0) + 1.0;
+        double knownNorm = norm(query);
+        double queryNorm = Math.sqrt(knownNorm * knownNorm + unknownTerms * maxIdf * maxIdf);
+        if (queryNorm == 0) return null;
 
         double bestScore = 0;
         KnowledgeBase.Intent bestIntent = null;
