@@ -1,5 +1,6 @@
 import java.io.IOException;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
@@ -16,12 +17,26 @@ public class HotelApp {
             hotel.getBookings().addAll(store.load());
         } catch (IOException | RuntimeException e) {
             System.out.println("Could not read saved bookings: " + e.getMessage());
+            java.nio.file.Path saveFile = Paths.get("bookings.txt");
+            java.nio.file.Path backup = saveFile.resolveSibling(saveFile.getFileName() + ".bak");
+            try {
+                java.nio.file.Files.move(saveFile, backup, StandardCopyOption.REPLACE_EXISTING);
+                System.out.println("Preserved the unreadable file as " + backup + ". Starting without saved bookings.");
+            } catch (IOException backupError) {
+                System.out.println("Could not preserve the saved bookings: " + backupError.getMessage());
+                System.out.println("Stopping so the unreadable file is not overwritten.");
+                return;
+            }
         }
         System.out.println("=== Hotel Reservation System ===");
 
         boolean running = true;
         while (running) {
             printMenu();
+            if (!in.hasNextLine()) {
+                System.out.println("\nInput ended. Goodbye!");
+                break;
+            }
             switch (in.nextLine().trim()) {
                 case "1" -> showCategories();
                 case "2" -> searchRooms();
@@ -92,6 +107,7 @@ public class HotelApp {
         if (free.isEmpty()) return;
 
         System.out.print("Room number to book: ");
+        if (!in.hasNextLine()) return;
         Room room = null;
         try {
             int n = Integer.parseInt(in.nextLine().trim());
@@ -107,6 +123,7 @@ public class HotelApp {
         }
 
         System.out.print("Guest name: ");
+        if (!in.hasNextLine()) return;
         String guest = in.nextLine().trim();
         if (guest.isEmpty()) {
             System.out.println("Guest name is required.");
@@ -138,6 +155,7 @@ public class HotelApp {
     private static PaymentMethod readPaymentMethod() {
         System.out.println("Payment method: 1) Card  2) Mobile money  3) Pay at the hotel");
         System.out.print("Choose: ");
+        if (!in.hasNextLine()) return null;
         return switch (in.nextLine().trim()) {
             case "1" -> PaymentMethod.CARD;
             case "2" -> PaymentMethod.MOBILE_MONEY;
@@ -153,15 +171,19 @@ public class HotelApp {
         switch (method) {
             case CARD -> {
                 System.out.print("Card number: ");
+                if (!in.hasNextLine()) return new PaymentProcessor.Result(false, null, "Payment cancelled: input ended.");
                 String number = in.nextLine().trim();
                 System.out.print("Expiry (MM/YY): ");
+                if (!in.hasNextLine()) return new PaymentProcessor.Result(false, null, "Payment cancelled: input ended.");
                 String expiry = in.nextLine().trim();
                 System.out.print("CVV: ");
+                if (!in.hasNextLine()) return new PaymentProcessor.Result(false, null, "Payment cancelled: input ended.");
                 String cvv = in.nextLine().trim();
                 return PaymentProcessor.payByCard(total, number, expiry, cvv);
             }
             case MOBILE_MONEY -> {
                 System.out.print("Mobile money phone number: ");
+                if (!in.hasNextLine()) return new PaymentProcessor.Result(false, null, "Payment cancelled: input ended.");
                 return PaymentProcessor.payByMobileMoney(total, in.nextLine().trim());
             }
             default -> {
@@ -174,6 +196,7 @@ public class HotelApp {
 
     private static void viewBooking() {
         System.out.print("Booking id (e.g. HB0001): ");
+        if (!in.hasNextLine()) return;
         Booking b = hotel.findBooking(in.nextLine().trim());
         if (b == null) {
             System.out.println("Booking not found.");
@@ -184,6 +207,7 @@ public class HotelApp {
 
     private static void myBookings() {
         System.out.print("Guest name: ");
+        if (!in.hasNextLine()) return;
         List<Booking> list = hotel.findByGuest(in.nextLine().trim());
         if (list.isEmpty()) {
             System.out.println("No bookings found for that name.");
@@ -230,6 +254,7 @@ public class HotelApp {
 
     private static void cancelBooking() {
         System.out.print("Booking id to cancel: ");
+        if (!in.hasNextLine()) return;
         String id = in.nextLine().trim();
         Booking b = hotel.findBooking(id);
         if (b == null) {
@@ -240,6 +265,7 @@ public class HotelApp {
             double rate = hotel.refundRate(b, LocalDate.now());
             System.out.printf("Cancelling now gives a %.0f%% refund (full refund needs 2+ days notice).%n", rate * 100);
             System.out.print("Confirm cancel? (y/n): ");
+            if (!in.hasNextLine()) return;
             if (!in.nextLine().trim().equalsIgnoreCase("y")) {
                 System.out.println("Cancellation aborted.");
                 return;
@@ -265,8 +291,10 @@ public class HotelApp {
     private static LocalDate[] readDateRange() {
         try {
             System.out.print("Check-in date (yyyy-MM-dd): ");
+            if (!in.hasNextLine()) return null;
             LocalDate checkIn = LocalDate.parse(in.nextLine().trim());
             System.out.print("Check-out date (yyyy-MM-dd): ");
+            if (!in.hasNextLine()) return null;
             LocalDate checkOut = LocalDate.parse(in.nextLine().trim());
             if (checkIn.isBefore(LocalDate.now())) {
                 System.out.println("Check-in cannot be in the past.");
@@ -285,6 +313,7 @@ public class HotelApp {
 
     private static RoomCategory readCategoryOrAll() {
         System.out.print("Category: 1) Standard  2) Deluxe  3) Suite  (Enter = all): ");
+        if (!in.hasNextLine()) return null;
         return switch (in.nextLine().trim()) {
             case "1" -> RoomCategory.STANDARD;
             case "2" -> RoomCategory.DELUXE;
