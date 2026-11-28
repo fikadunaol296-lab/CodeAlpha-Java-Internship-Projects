@@ -7,7 +7,10 @@ public class Student {
     private final List<Double> grades = new ArrayList<>();
 
     public Student(String name) {
-        this.name = name;
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Student name cannot be empty.");
+        }
+        this.name = name.trim();
     }
 
     public String getName() {
@@ -19,7 +22,7 @@ public class Student {
     }
 
     public void addGrade(double grade) {
-        if (grade < 0 || grade > 100) {
+        if (!Double.isFinite(grade) || grade < 0 || grade > 100) {
             throw new IllegalArgumentException("Grade must be between 0 and 100.");
         }
         grades.add(grade);
