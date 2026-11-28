@@ -17,12 +17,17 @@ public class TradingPlatform {
     private static int day;
 
     public static void main(String[] args) {
-        startSession();
+        if (!startSession()) return;
         System.out.println("\n=== Welcome to the Stock Trading Platform, " + user.getName() + "! ===");
 
         boolean running = true;
         while (running) {
             printMenu();
+            if (!in.hasNextLine()) {
+                saveQuietly();
+                System.out.println("\nInput ended. Portfolio saved. Goodbye!");
+                break;
+            }
             switch (in.nextLine().trim()) {
                 case "1" -> showMarket();
                 case "2" -> trade(true);
@@ -41,7 +46,7 @@ public class TradingPlatform {
         }
     }
 
-    private static void startSession() {
+    private static boolean startSession() {
         if (store.exists()) {
             try {
                 DataStore.Session s = store.load();
@@ -49,18 +54,30 @@ public class TradingPlatform {
                 market = s.market();
                 day = s.day();
                 System.out.println("Loaded saved portfolio for " + user.getName() + " (day " + day + ").");
-                return;
+                return true;
             } catch (IOException | RuntimeException e) {
-                System.out.println("Saved file could not be read (" + e.getMessage() + "). Starting fresh.");
+                System.out.println("Saved file could not be read (" + e.getMessage() + ").");
+                try {
+                    System.out.println("Preserved the unreadable file as " + store.backupCorruptFile() + ".");
+                } catch (IOException backupError) {
+                    System.out.println("Could not preserve the saved file: " + backupError.getMessage());
+                    System.out.println("Stopping so the unreadable save is not overwritten.");
+                    return false;
+                }
             }
         }
         System.out.print("Enter your name: ");
+        if (!in.hasNextLine()) {
+            System.out.println("\nNo input provided. Exiting.");
+            return false;
+        }
         String name = in.nextLine().trim();
         if (name.isEmpty()) name = "Trader";
         market = new Market();
         user = new User(name, STARTING_CASH);
         day = 0;
         user.recordSnapshot(day, market);
+        return true;
     }
 
     private static void printMenu() {
@@ -88,12 +105,14 @@ public class TradingPlatform {
     private static void trade(boolean buying) {
         showMarket();
         System.out.print("Symbol: ");
+        if (!in.hasNextLine()) return;
         Stock stock = market.get(in.nextLine().trim());
         if (stock == null) {
             System.out.println("Unknown symbol.");
             return;
         }
         System.out.printf("%s is $%.2f. Quantity to %s: ", stock.getSymbol(), stock.getPrice(), buying ? "buy" : "sell");
+        if (!in.hasNextLine()) return;
         int qty;
         try {
             qty = Integer.parseInt(in.nextLine().trim());
@@ -132,7 +151,8 @@ public class TradingPlatform {
         System.out.printf("Cash:              $%,.2f%n", user.getCash());
         System.out.printf("Stocks value:      $%,.2f%n", user.holdingsValue(market));
         System.out.printf("Total value:       $%,.2f%n", total);
-        System.out.printf("Realized profit:   $%+,.2f%n", user.getRealizedProfit());
+        double realized = user.getRealizedProfit();
+        System.out.printf("Realized profit:   %s$%,.2f%n", realized < 0 ? "-" : "+", Math.abs(realized));
         System.out.printf("Overall return:    %+.2f%%%n",
                 (total - user.getStartingCash()) / user.getStartingCash() * 100.0);
     }
@@ -157,13 +177,17 @@ public class TradingPlatform {
             System.out.println("No performance data yet.");
             return;
         }
-        double max = 0;
-        for (User.Snapshot s : snaps) max = Math.max(max, s.value());
+        double min = Double.POSITIVE_INFINITY;
+        double max = Double.NEGATIVE_INFINITY;
+        for (User.Snapshot s : snaps) {
+            min = Math.min(min, s.value());
+            max = Math.max(max, s.value());
+        }
         System.out.println("\n------------- PORTFOLIO PERFORMANCE -------------");
         System.out.printf("%-4s %12s %9s  %s%n", "Day", "Value", "Return", "Chart");
         for (User.Snapshot s : snaps) {
             double ret = (s.value() - user.getStartingCash()) / user.getStartingCash() * 100.0;
-            int bar = max == 0 ? 0 : (int) Math.round(s.value() / max * 30);
+            int bar = max == min ? 1 : 1 + (int) Math.round((s.value() - min) / (max - min) * 29);
             System.out.printf("%-4d %12.2f %+8.2f%%  %s%n", s.day(), s.value(), ret, "#".repeat(bar));
         }
     }
