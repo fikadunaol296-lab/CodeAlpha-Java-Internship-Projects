@@ -2,6 +2,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
@@ -13,11 +14,16 @@ public class GradeTracker {
     private static final Scanner in = new Scanner(System.in);
 
     public static void main(String[] args) {
-        load();
+        if (!load()) return;
         System.out.println("=== Student Grade Tracker ===");
         boolean running = true;
         while (running) {
             printMenu();
+            if (!in.hasNextLine()) {
+                save();
+                System.out.println("\nInput ended. Data saved. Goodbye!");
+                break;
+            }
             String choice = in.nextLine().trim();
             switch (choice) {
                 case "1" -> addStudent();
@@ -54,6 +60,7 @@ public class GradeTracker {
 
     private static void addStudent() {
         System.out.print("Student name: ");
+        if (!in.hasNextLine()) return;
         String name = in.nextLine().trim();
         if (name.isEmpty()) {
             System.out.println("Name cannot be empty.");
@@ -64,11 +71,13 @@ public class GradeTracker {
             return;
         }
         students.add(new Student(name));
+        save();
         System.out.println("Added " + name + ".");
     }
 
     private static void addGrades() {
         System.out.print("Student name: ");
+        if (!in.hasNextLine()) return;
         Student s = findStudent(in.nextLine().trim());
         if (s == null) {
             System.out.println("Student not found.");
@@ -77,10 +86,12 @@ public class GradeTracker {
         System.out.println("Enter grades (0-100) one per line. Type 'done' to finish.");
         while (true) {
             System.out.print("Grade: ");
+            if (!in.hasNextLine()) return;
             String line = in.nextLine().trim();
             if (line.equalsIgnoreCase("done")) break;
             try {
                 s.addGrade(Double.parseDouble(line));
+                save();
             } catch (NumberFormatException e) {
                 System.out.println("Please enter a number or 'done'.");
             } catch (IllegalArgumentException e) {
@@ -91,6 +102,7 @@ public class GradeTracker {
 
     private static void viewStudent() {
         System.out.print("Student name: ");
+        if (!in.hasNextLine()) return;
         Student s = findStudent(in.nextLine().trim());
         if (s == null) {
             System.out.println("Student not found.");
@@ -107,12 +119,14 @@ public class GradeTracker {
 
     private static void removeStudent() {
         System.out.print("Student name: ");
+        if (!in.hasNextLine()) return;
         Student s = findStudent(in.nextLine().trim());
         if (s == null) {
             System.out.println("Student not found.");
             return;
         }
         students.remove(s);
+        save();
         System.out.println("Removed " + s.getName() + ".");
     }
 
@@ -149,15 +163,27 @@ public class GradeTracker {
         }
     }
 
-    private static void load() {
-        if (!Files.exists(DATA_FILE)) return;
+    private static boolean load() {
+        if (!Files.exists(DATA_FILE)) return true;
         try {
             for (String line : Files.readAllLines(DATA_FILE)) {
                 if (!line.isBlank()) students.add(Student.fromFileLine(line));
             }
             System.out.println("Loaded " + students.size() + " student(s) from " + DATA_FILE + ".");
+            return true;
         } catch (IOException | RuntimeException e) {
+            students.clear();
             System.out.println("Could not read saved data: " + e.getMessage());
+            Path backup = DATA_FILE.resolveSibling(DATA_FILE.getFileName() + ".bak");
+            try {
+                Files.move(DATA_FILE, backup, StandardCopyOption.REPLACE_EXISTING);
+                System.out.println("Preserved the unreadable file as " + backup + ". Starting with an empty list.");
+                return true;
+            } catch (IOException backupError) {
+                System.out.println("Could not preserve the saved data: " + backupError.getMessage());
+                System.out.println("Stopping so the unreadable file is not overwritten.");
+                return false;
+            }
         }
     }
 
