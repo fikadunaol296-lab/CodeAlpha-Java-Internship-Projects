@@ -13,6 +13,10 @@ public class PaymentProcessor {
     private PaymentProcessor() { }
 
     public static Result payByCard(double amount, String cardNumber, String expiry, String cvv) {
+        if (!validAmount(amount)) return new Result(false, null, "Payment failed: invalid amount.");
+        if (cardNumber == null || expiry == null || cvv == null) {
+            return new Result(false, null, "Card declined: card details are required.");
+        }
         String digits = cardNumber.replaceAll("[\\s-]", "");
         if (!digits.matches("\\d{13,19}") || !luhnValid(digits)) {
             return new Result(false, null, "Card declined: invalid card number.");
@@ -33,6 +37,8 @@ public class PaymentProcessor {
     }
 
     public static Result payByMobileMoney(double amount, String phone) {
+        if (!validAmount(amount)) return new Result(false, null, "Payment failed: invalid amount.");
+        if (phone == null) return new Result(false, null, "Payment failed: invalid phone number.");
         String digits = phone.replaceAll("[\\s+-]", "");
         if (!digits.matches("\\d{9,13}")) {
             return new Result(false, null, "Payment failed: invalid phone number.");
@@ -43,6 +49,10 @@ public class PaymentProcessor {
 
     public static Result payAtHotel() {
         return new Result(true, "PAY-AT-HOTEL", "No payment taken now. Please pay on arrival.");
+    }
+
+    private static boolean validAmount(double amount) {
+        return Double.isFinite(amount) && amount > 0;
     }
 
     public static String refundReference() {

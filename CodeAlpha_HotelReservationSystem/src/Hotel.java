@@ -30,6 +30,8 @@ public class Hotel {
     }
 
     public boolean isAvailable(Room room, LocalDate in, LocalDate out) {
+        validateDateRange(in, out);
+        if (room == null || getRoom(room.getNumber()) == null) return false;
         for (Booking b : bookings) {
             if (b.getRoomNumber() == room.getNumber() && b.overlaps(in, out)) return false;
         }
@@ -38,6 +40,7 @@ public class Hotel {
 
     /** Rooms free for the whole stay; category may be null for all categories. */
     public List<Room> search(LocalDate in, LocalDate out, RoomCategory category) {
+        validateDateRange(in, out);
         List<Room> result = new ArrayList<>();
         for (Room r : rooms) {
             if ((category == null || r.getCategory() == category) && isAvailable(r, in, out)) {
@@ -48,6 +51,10 @@ public class Hotel {
     }
 
     public double quote(Room room, LocalDate in, LocalDate out) {
+        validateDateRange(in, out);
+        if (room == null || getRoom(room.getNumber()) == null) {
+            throw new IllegalArgumentException("Choose a room from this hotel.");
+        }
         return room.getPricePerNight() * ChronoUnit.DAYS.between(in, out);
     }
 
@@ -65,12 +72,22 @@ public class Hotel {
 
     public Booking book(String guest, Room room, LocalDate in, LocalDate out,
                         PaymentMethod method, String paymentRef) {
-        if (!out.isAfter(in)) throw new IllegalArgumentException("Check-out must be after check-in.");
+        validateDateRange(in, out);
+        if (guest == null || guest.isBlank()) throw new IllegalArgumentException("Guest name is required.");
+        if (room == null || getRoom(room.getNumber()) == null) throw new IllegalArgumentException("Choose a room from this hotel.");
+        if (method == null) throw new IllegalArgumentException("Choose a payment method.");
+        if (paymentRef == null || paymentRef.isBlank()) throw new IllegalArgumentException("Payment reference is required.");
         if (!isAvailable(room, in, out)) throw new IllegalStateException("Room " + room.getNumber() + " is no longer available.");
         Booking b = new Booking(nextBookingId(), guest, room.getNumber(), in, out,
                 quote(room, in, out), method, paymentRef, Booking.Status.CONFIRMED, 0);
         bookings.add(b);
         return b;
+    }
+
+    private static void validateDateRange(LocalDate in, LocalDate out) {
+        if (in == null || out == null || !out.isAfter(in)) {
+            throw new IllegalArgumentException("Check-out must be after check-in.");
+        }
     }
 
     public Booking findBooking(String id) {
