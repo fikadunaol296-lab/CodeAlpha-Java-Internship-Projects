@@ -1,6 +1,7 @@
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,6 +18,12 @@ public class DataStore {
 
     public boolean exists() {
         return Files.exists(file);
+    }
+
+    /** Preserves an unreadable save before a fresh session is started. */
+    public Path backupCorruptFile() throws IOException {
+        Path backup = file.resolveSibling(file.getFileName() + ".bak");
+        return Files.move(file, backup, StandardCopyOption.REPLACE_EXISTING);
     }
 
     public void save(User user, Market market, int day) throws IOException {
@@ -52,24 +59,25 @@ public class DataStore {
 
         for (String line : Files.readAllLines(file)) {
             if (line.isBlank()) continue;
-            String[] p = line.split("\\|");
+            String[] p = line.split("\\|", -1);
             switch (p[0]) {
-                case "USER" -> name = p[1];
-                case "START" -> start = Double.parseDouble(p[1]);
-                case "CASH" -> cash = Double.parseDouble(p[1]);
-                case "REALIZED" -> realized = Double.parseDouble(p[1]);
-                case "DAY" -> day = Integer.parseInt(p[1]);
+                case "USER" -> { requireFields(p, 2, line); name = p[1]; }
+                case "START" -> { requireFields(p, 2, line); start = Double.parseDouble(p[1]); }
+                case "CASH" -> { requireFields(p, 2, line); cash = Double.parseDouble(p[1]); }
+                case "REALIZED" -> { requireFields(p, 2, line); realized = Double.parseDouble(p[1]); }
+                case "DAY" -> { requireFields(p, 2, line); day = Integer.parseInt(p[1]); }
                 case "PRICE" -> {
+                    requireFields(p, 4, line);
                     Stock old = market.get(p[1]);
                     if (old != null) {
                         old.updatePrice(Double.parseDouble(p[3]));
                         old.updatePrice(Double.parseDouble(p[2]));
                     }
                 }
-                case "HOLD" -> holds.add(p);
-                case "TX" -> txs.add(p);
-                case "SNAP" -> snaps.add(p);
-                default -> { }
+                case "HOLD" -> { requireFields(p, 4, line); holds.add(p); }
+                case "TX" -> { requireFields(p, 6, line); txs.add(p); }
+                case "SNAP" -> { requireFields(p, 3, line); snaps.add(p); }
+                default -> throw new IllegalArgumentException("Unknown save record: " + p[0]);
             }
         }
 
@@ -85,5 +93,11 @@ public class DataStore {
             user.getSnapshots().add(new User.Snapshot(Integer.parseInt(p[1]), Double.parseDouble(p[2])));
         }
         return new Session(user, market, day);
+    }
+
+    private static void requireFields(String[] fields, int expected, String line) {
+        if (fields.length != expected) {
+            throw new IllegalArgumentException("Malformed save record: " + line);
+        }
     }
 }
