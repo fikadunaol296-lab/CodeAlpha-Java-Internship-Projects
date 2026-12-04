@@ -1,6 +1,7 @@
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Locale;
 import java.util.Random;
 
 /** Holds all stocks and simulates daily price movements. */
@@ -24,7 +25,7 @@ public class Market {
     }
 
     public Stock get(String symbol) {
-        return stocks.get(symbol.toUpperCase());
+        return symbol == null ? null : stocks.get(symbol.toUpperCase(Locale.ROOT));
     }
 
     public Collection<Stock> all() {
