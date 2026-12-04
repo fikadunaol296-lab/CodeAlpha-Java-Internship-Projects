@@ -146,8 +146,10 @@ public class GradeTracker {
             if (s.hasGrades()) {
                 System.out.printf("%-18s %7.2f %8.2f %8.2f %6s%n",
                         s.getName(), s.getAverage(), s.getHighest(), s.getLowest(), s.getLetterGrade());
-                classSum += s.getAverage();
-                graded++;
+                for (double grade : s.getGrades()) {
+                    classSum += grade;
+                    graded++;
+                }
                 if (top == null || s.getAverage() > top.getAverage()) top = s;
                 if (bottom == null || s.getAverage() < bottom.getAverage()) bottom = s;
             } else {
