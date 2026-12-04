@@ -89,35 +89,28 @@ public class KnowledgeBase {
         kb.add("what_is_codealpha",
                 List.of("what is codealpha", "tell me about codealpha", "who is codealpha", "about the internship",
                         "what is this internship about", "internship overview"),
-                List.of("CodeAlpha is a software development company. Its Java internship covers Java fundamentals, "
-                        + "data structures, multithreading, file handling and frameworks like Spring and Hibernate, "
-                        + "through real-world projects with mentorship."));
+                List.of("CodeAlpha offers project-based virtual internships. Check its official site and your assigned instructions for current details."));
         kb.add("tasks",
                 List.of("what are the tasks", "which projects do i have to do", "list the internship tasks",
                         "what projects are available", "task list", "how many tasks must i complete",
                         "how many projects are required"),
-                List.of("This repository contains four Java projects: Student Grade Tracker, Stock Trading Platform, AI Chatbot and "
-                        + "Hotel Reservation System. Check your current internship instructions for how many you must complete."));
+                List.of("This repository contains four Java projects: Student Grade Tracker, Stock Trading Platform, AI Chatbot and Hotel Reservation System. Check your current instructions for how many you must complete."));
         kb.add("certificate",
                 List.of("do i get a certificate", "how do i get the certificate", "certificate eligibility",
                         "will i receive a completion certificate", "what are the internship perks", "what do i get"),
-                List.of("Certificate eligibility and other benefits depend on your current internship instructions. "
-                        + "Complete the assigned projects and check the official submission guidelines for requirements."));
+                List.of("CodeAlpha says certificates follow successful completion of assigned projects. Check your current instructions for exact requirements."));
         kb.add("submission",
                 List.of("how do i submit my task", "where do i submit", "submission form", "how to submit the project",
                         "submit my work"),
-                List.of("Submit only through the submission form that is shared in your WhatsApp group, and follow "
-                        + "its instructions carefully."));
+                List.of("Follow the submission method and deadline in your current internship instructions."));
         kb.add("github",
                 List.of("how do i upload to github", "github repository name", "what should the repo be called",
                         "where do i upload the source code", "github"),
-                List.of("Upload your complete source code to GitHub in a repository named CodeAlpha_ProjectName, "
-                        + "for example CodeAlpha_StudentGradeTracker."));
+                List.of("Use the repository name and upload format specified in your current instructions."));
         kb.add("linkedin",
                 List.of("linkedin post", "what do i post on linkedin", "linkedin video", "share on linkedin",
                         "do i need to post a video"),
-                List.of("Share your internship status on LinkedIn tagging @CodeAlpha, and post a video explanation "
-                        + "of your project with the GitHub repo link."));
+                List.of("Check your current instructions before sharing internship or project details publicly."));
         kb.add("contact",
                 List.of("how can i contact codealpha", "contact information", "support email", "whatsapp number",
                         "how do i reach support"),

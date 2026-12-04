@@ -1,6 +1,7 @@
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.Locale;
 
 /** Basic NLP pipeline: lower-casing, tokenizing, stop-word removal and stemming. */
 public class TextProcessor {
@@ -14,7 +15,7 @@ public class TextProcessor {
     /** Returns the processed (stemmed, stop-word-free) tokens of the text. */
     public static List<String> process(String text) {
         List<String> tokens = new ArrayList<>();
-        String cleaned = text.toLowerCase().replaceAll("[^a-z0-9+#\\s]", " ");
+        String cleaned = text.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9+#\\s]", " ");
         for (String word : cleaned.split("\\s+")) {
             if (word.isBlank() || STOP_WORDS.contains(word)) continue;
             tokens.add(stem(word));
