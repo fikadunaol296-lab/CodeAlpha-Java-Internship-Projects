@@ -21,6 +21,15 @@ javac -d out src/*.java
 java -cp out HotelApp
 ```
 
+## Run checks
+
+```powershell
+$files = Get-ChildItem src\*.java, tests\*.java | ForEach-Object FullName
+New-Item -ItemType Directory -Force out | Out-Null
+javac -d out $files
+java -ea -cp out HotelTest
+```
+
 Dates use `yyyy-MM-dd`. Test card: `4111 1111 1111 1111`, any future expiry (MM/YY), any 3-digit CVV.
 
 ## OOP design

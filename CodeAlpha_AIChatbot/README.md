@@ -23,6 +23,15 @@ java -cp out Main              # GUI
 java -cp out Main --console    # text mode
 ```
 
+## Run checks
+
+```powershell
+$files = Get-ChildItem src\*.java, tests\*.java | ForEach-Object FullName
+New-Item -ItemType Directory -Force out | Out-Null
+javac -d out $files
+java -ea -cp out ChatbotTest
+```
+
 ## Try asking
 - `how many tasks do I need to finish?`
 - `will I get a certificate?`

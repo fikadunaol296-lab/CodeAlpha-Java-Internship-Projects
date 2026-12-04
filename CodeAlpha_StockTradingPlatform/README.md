@@ -19,6 +19,15 @@ javac -d out src/*.java
 java -cp out TradingPlatform
 ```
 
+## Run checks
+
+```powershell
+$files = Get-ChildItem src\*.java, tests\*.java | ForEach-Object FullName
+New-Item -ItemType Directory -Force out | Out-Null
+javac -d out $files
+java -ea -cp out TradingTest
+```
+
 You start with $10,000 virtual cash. Delete `portfolio.txt` to start over.
 
 ## OOP design
