@@ -4,11 +4,13 @@ Console hotel booking system in Java (CodeAlpha Java Internship, Task 4).
 
 ## Features
 - Room categories: Standard ($80), Deluxe ($130), Suite ($250) per night; 11 rooms
+- Booking enforces room capacity and saves the guest count with reservation details.
 - Search available rooms by dates and category; overlapping stays are blocked (check-out day is free for the next guest)
 - Book a room, view booking details, list a guest's bookings, staff view of all bookings
 - Cancel a booking: 100% refund with 2+ days notice, 50% otherwise, none for pay-at-hotel; no cancellation on or after check-in
 - **Payment simulation**: card (Luhn check, expiry, CVV), mobile money (phone check) or pay at the hotel. Card numbers are never stored, only a payment reference
 - All bookings persist in `bookings.txt`
+- Older saved bookings without a guest count load as one guest; new bookings save the selected count.
 
 ## Run
 Requires JDK 17 or newer.
