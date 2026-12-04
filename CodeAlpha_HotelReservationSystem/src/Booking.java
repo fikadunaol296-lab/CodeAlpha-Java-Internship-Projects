@@ -8,6 +8,7 @@ public class Booking {
     private final String id;
     private final String guestName;
     private final int roomNumber;
+    private final int guestCount;
     private final LocalDate checkIn;
     private final LocalDate checkOut;
     private final double totalAmount;
@@ -16,12 +17,14 @@ public class Booking {
     private Status status;
     private double refundAmount;
 
-    public Booking(String id, String guestName, int roomNumber, LocalDate checkIn, LocalDate checkOut,
+    public Booking(String id, String guestName, int roomNumber, int guestCount, LocalDate checkIn, LocalDate checkOut,
                    double totalAmount, PaymentMethod paymentMethod, String paymentReference,
                    Status status, double refundAmount) {
         this.id = id;
         this.guestName = guestName;
         this.roomNumber = roomNumber;
+        if (guestCount < 1) throw new IllegalArgumentException("Guest count must be at least 1.");
+        this.guestCount = guestCount;
         this.checkIn = checkIn;
         this.checkOut = checkOut;
         this.totalAmount = totalAmount;
@@ -41,6 +44,10 @@ public class Booking {
 
     public int getRoomNumber() {
         return roomNumber;
+    }
+
+    public int getGuestCount() {
+        return guestCount;
     }
 
     public LocalDate getCheckIn() {

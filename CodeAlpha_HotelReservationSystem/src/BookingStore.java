@@ -19,7 +19,11 @@ public class BookingStore {
         for (String line : Files.readAllLines(file)) {
             if (line.isBlank()) continue;
             String[] p = line.split("\\|", -1);
-            result.add(new Booking(p[0], p[1], Integer.parseInt(p[2]),
+            if (p.length != 10 && p.length != 11) {
+                throw new IllegalArgumentException("Malformed booking record: " + line);
+            }
+            int guestCount = p.length == 11 ? Integer.parseInt(p[10]) : 1;
+            result.add(new Booking(p[0], p[1], Integer.parseInt(p[2]), guestCount,
                     LocalDate.parse(p[3]), LocalDate.parse(p[4]), Double.parseDouble(p[5]),
                     PaymentMethod.valueOf(p[6]), p[7], Booking.Status.valueOf(p[8]), Double.parseDouble(p[9])));
         }
@@ -33,7 +37,7 @@ public class BookingStore {
                     b.getId(), b.getGuestName().replace("|", " "), String.valueOf(b.getRoomNumber()),
                     b.getCheckIn().toString(), b.getCheckOut().toString(), String.valueOf(b.getTotalAmount()),
                     b.getPaymentMethod().name(), b.getPaymentReference(), b.getStatus().name(),
-                    String.valueOf(b.getRefundAmount())));
+                    String.valueOf(b.getRefundAmount()), String.valueOf(b.getGuestCount())));
         }
         Files.write(file, lines);
     }

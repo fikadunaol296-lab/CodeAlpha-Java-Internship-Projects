@@ -62,7 +62,10 @@ public class Hotel {
         int max = 0;
         for (Booking b : bookings) {
             try {
-                max = Math.max(max, Integer.parseInt(b.getId().substring(2)));
+                String id = b.getId();
+                if (id != null && id.matches("HB\\d+")) {
+                    max = Math.max(max, Integer.parseInt(id.substring(2)));
+                }
             } catch (NumberFormatException ignored) {
                 // skip malformed ids
             }
@@ -82,7 +85,7 @@ public class Hotel {
         if (method == null) throw new IllegalArgumentException("Choose a payment method.");
         if (paymentRef == null || paymentRef.isBlank()) throw new IllegalArgumentException("Payment reference is required.");
         if (!isAvailable(room, in, out)) throw new IllegalStateException("Room " + room.getNumber() + " is no longer available.");
-        Booking b = new Booking(nextBookingId(), guest, room.getNumber(), in, out,
+        Booking b = new Booking(nextBookingId(), guest, room.getNumber(), guestCount, in, out,
                 quote(room, in, out), method, paymentRef, Booking.Status.CONFIRMED, 0);
         bookings.add(b);
         return b;

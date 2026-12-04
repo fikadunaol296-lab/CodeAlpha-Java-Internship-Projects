@@ -240,11 +240,11 @@ public class HotelApp {
     }
 
     private static void printBookingTable(List<Booking> list) {
-        System.out.printf("%n%-7s %-14s %-5s %-11s %-11s %9s %-10s%n",
-                "ID", "Guest", "Room", "Check-in", "Check-out", "Total", "Status");
+        System.out.printf("%n%-7s %-14s %-5s %6s %-11s %-11s %9s %-10s%n",
+                "ID", "Guest", "Room", "Guests", "Check-in", "Check-out", "Total", "Status");
         for (Booking b : list) {
-            System.out.printf("%-7s %-14s %-5d %-11s %-11s %8.2f$ %-10s%n", b.getId(), b.getGuestName(),
-                    b.getRoomNumber(), b.getCheckIn(), b.getCheckOut(), b.getTotalAmount(), b.getStatus());
+            System.out.printf("%-7s %-14s %-5d %6d %-11s %-11s %8.2f$ %-10s%n", b.getId(), b.getGuestName(),
+                    b.getRoomNumber(), b.getGuestCount(), b.getCheckIn(), b.getCheckOut(), b.getTotalAmount(), b.getStatus());
         }
     }
 
@@ -255,6 +255,7 @@ public class HotelApp {
         System.out.println("Status:        " + b.getStatus());
         System.out.println("Guest:         " + b.getGuestName());
         System.out.println("Room:          " + b.getRoomNumber() + " (" + room.getCategory().getLabel() + ")");
+        System.out.println("Guests:        " + b.getGuestCount());
         System.out.println("Check-in:      " + b.getCheckIn());
         System.out.println("Check-out:     " + b.getCheckOut() + " (" + b.getNights() + " night(s))");
         System.out.printf("Total:         $%.2f%n", b.getTotalAmount());
@@ -327,15 +328,19 @@ public class HotelApp {
     }
 
     private static RoomCategory readCategoryOrAll() {
-        System.out.print("Category: 1) Standard  2) Deluxe  3) Suite  (Enter = all): ");
-        if (!in.hasNextLine()) return null;
-        return switch (in.nextLine().trim()) {
-            case "1" -> RoomCategory.STANDARD;
-            case "2" -> RoomCategory.DELUXE;
-            case "3" -> RoomCategory.SUITE;
-            default -> null;
-        };
+        while (true) {
+            System.out.print("Category: 1) Standard  2) Deluxe  3) Suite  (Enter = all): ");
+            if (!in.hasNextLine()) return null;
+            switch (in.nextLine().trim()) {
+                case "" -> { return null; }
+                case "1" -> { return RoomCategory.STANDARD; }
+                case "2" -> { return RoomCategory.DELUXE; }
+                case "3" -> { return RoomCategory.SUITE; }
+                default -> System.out.println("Invalid category. Enter 1, 2, 3 or leave blank for all.");
+            }
+        }
     }
+
 
     private static void save() {
         try {
