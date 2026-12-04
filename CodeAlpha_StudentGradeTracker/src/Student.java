@@ -18,7 +18,7 @@ public class Student {
     }
 
     public List<Double> getGrades() {
-        return grades;
+        return List.copyOf(grades);
     }
 
     public void addGrade(double grade) {
