@@ -130,6 +130,21 @@ public class HotelApp {
             return;
         }
 
+        int guestCount;
+        System.out.print("Number of guests: ");
+        if (!in.hasNextLine()) return;
+        try {
+            guestCount = Integer.parseInt(in.nextLine().trim());
+        } catch (NumberFormatException e) {
+            System.out.println("Please enter a whole number.");
+            return;
+        }
+        int capacity = room.getCategory().getCapacity();
+        if (guestCount < 1 || guestCount > capacity) {
+            System.out.println("This room allows 1 to " + capacity + " guest(s).");
+            return;
+        }
+
         double total = hotel.quote(room, dates[0], dates[1]);
         System.out.printf("Total for %d night(s): $%.2f%n", java.time.temporal.ChronoUnit.DAYS.between(dates[0], dates[1]), total);
 
@@ -143,7 +158,7 @@ public class HotelApp {
         }
 
         try {
-            Booking b = hotel.book(guest, room, dates[0], dates[1], method, payment.reference());
+            Booking b = hotel.book(guest, room, guestCount, dates[0], dates[1], method, payment.reference());
             save();
             System.out.println("\nBooking confirmed!");
             printBooking(b);

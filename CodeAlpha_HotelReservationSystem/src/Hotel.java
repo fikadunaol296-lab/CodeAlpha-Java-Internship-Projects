@@ -70,11 +70,15 @@ public class Hotel {
         return String.format("HB%04d", max + 1);
     }
 
-    public Booking book(String guest, Room room, LocalDate in, LocalDate out,
+    public Booking book(String guest, Room room, int guestCount, LocalDate in, LocalDate out,
                         PaymentMethod method, String paymentRef) {
         validateDateRange(in, out);
         if (guest == null || guest.isBlank()) throw new IllegalArgumentException("Guest name is required.");
         if (room == null || getRoom(room.getNumber()) == null) throw new IllegalArgumentException("Choose a room from this hotel.");
+        int capacity = room.getCategory().getCapacity();
+        if (guestCount < 1 || guestCount > capacity) {
+            throw new IllegalArgumentException("Guest count must be between 1 and " + capacity + " for this room.");
+        }
         if (method == null) throw new IllegalArgumentException("Choose a payment method.");
         if (paymentRef == null || paymentRef.isBlank()) throw new IllegalArgumentException("Payment reference is required.");
         if (!isAvailable(room, in, out)) throw new IllegalStateException("Room " + room.getNumber() + " is no longer available.");
