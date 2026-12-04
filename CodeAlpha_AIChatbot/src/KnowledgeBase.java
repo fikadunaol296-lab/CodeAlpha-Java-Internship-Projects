@@ -96,14 +96,13 @@ public class KnowledgeBase {
                 List.of("what are the tasks", "which projects do i have to do", "list the internship tasks",
                         "what projects are available", "task list", "how many tasks must i complete",
                         "how many projects are required"),
-                List.of("There are 4 Java tasks: Student Grade Tracker, Stock Trading Platform, AI Chatbot and "
-                        + "Hotel Reservation System. You must complete a minimum of two or three of them."));
+                List.of("This repository contains four Java projects: Student Grade Tracker, Stock Trading Platform, AI Chatbot and "
+                        + "Hotel Reservation System. Check your current internship instructions for how many you must complete."));
         kb.add("certificate",
                 List.of("do i get a certificate", "how do i get the certificate", "certificate eligibility",
                         "will i receive a completion certificate", "what are the internship perks", "what do i get"),
-                List.of("Perks include an offer letter, a QR-verified completion certificate, a unique ID certificate, "
-                        + "a letter of recommendation (based on performance), placement support and resume support. "
-                        + "To earn the certificate you must complete at least two or three tasks; one task is not enough."));
+                List.of("Certificate eligibility and other benefits depend on your current internship instructions. "
+                        + "Complete the assigned projects and check the official submission guidelines for requirements."));
         kb.add("submission",
                 List.of("how do i submit my task", "where do i submit", "submission form", "how to submit the project",
                         "submit my work"),
@@ -122,7 +121,7 @@ public class KnowledgeBase {
         kb.add("contact",
                 List.of("how can i contact codealpha", "contact information", "support email", "whatsapp number",
                         "how do i reach support"),
-                List.of("You can email services@codealpha.tech or visit www.codealpha.tech."));
+                List.of("You can email support@codealpha.tech or visit codealpha.tech."));
 
         // ---- Java concepts ----
         kb.add("what_is_java",
