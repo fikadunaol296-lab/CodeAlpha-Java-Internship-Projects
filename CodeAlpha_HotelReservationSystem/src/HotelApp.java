@@ -14,7 +14,7 @@ public class HotelApp {
 
     public static void main(String[] args) {
         try {
-            hotel.getBookings().addAll(store.load());
+            hotel.loadBookings(store.load());
         } catch (IOException | RuntimeException e) {
             System.out.println("Could not read saved bookings: " + e.getMessage());
             java.nio.file.Path saveFile = Paths.get("bookings.txt");
