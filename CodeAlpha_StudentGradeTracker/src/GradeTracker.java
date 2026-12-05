@@ -66,6 +66,10 @@ public class GradeTracker {
             System.out.println("Name cannot be empty.");
             return;
         }
+        if (name.contains(";")) {
+            System.out.println("Name cannot contain ';'.");
+            return;
+        }
         if (findStudent(name) != null) {
             System.out.println("That student already exists.");
             return;

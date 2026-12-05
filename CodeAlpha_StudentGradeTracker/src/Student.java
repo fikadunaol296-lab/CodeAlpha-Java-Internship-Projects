@@ -10,6 +10,9 @@ public class Student {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Student name cannot be empty.");
         }
+        if (name.contains(";")) {
+            throw new IllegalArgumentException("Student name cannot contain ';'.");
+        }
         this.name = name.trim();
     }
 
