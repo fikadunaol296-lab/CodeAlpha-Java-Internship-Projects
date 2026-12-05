@@ -93,7 +93,8 @@ public class KnowledgeBase {
         kb.add("tasks",
                 List.of("what are the tasks", "which projects do i have to do", "list the internship tasks",
                         "what projects are available", "task list", "how many tasks must i complete",
-                        "how many projects are required"),
+                        "how many projects are required", "how many tasks do i need to finish",
+                        "how many tasks do i need to complete", "how many projects should i finish"),
                 List.of("This repository contains four Java projects: Student Grade Tracker, Stock Trading Platform, AI Chatbot and Hotel Reservation System. Check your current instructions for how many you must complete."));
         kb.add("certificate",
                 List.of("do i get a certificate", "how do i get the certificate", "certificate eligibility",
