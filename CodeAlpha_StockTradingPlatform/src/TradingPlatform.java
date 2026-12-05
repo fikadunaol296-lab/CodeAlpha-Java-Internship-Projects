@@ -71,7 +71,7 @@ public class TradingPlatform {
             System.out.println("\nNo input provided. Exiting.");
             return false;
         }
-        String name = in.nextLine().trim();
+        String name = in.nextLine().replace("|", " ").trim();
         if (name.isEmpty()) name = "Trader";
         market = new Market();
         user = new User(name, STARTING_CASH);
