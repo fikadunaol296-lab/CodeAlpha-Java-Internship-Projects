@@ -5,6 +5,7 @@ Console-based Java program to manage student grades (CodeAlpha Java Internship, 
 ## Features
 - Add and remove students, add any number of grades (0-100) per student
 - Average, highest and lowest score per student, with a letter grade
+- Class average is the average of all grades entered (every grade counts equally)
 - Summary report for the whole class: class average, top and lowest student
 - Data stored in `ArrayList`s and saved to `students.txt` on exit
 
