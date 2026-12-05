@@ -124,7 +124,7 @@ public class HotelApp {
 
         System.out.print("Guest name: ");
         if (!in.hasNextLine()) return;
-        String guest = in.nextLine().trim();
+        String guest = in.nextLine().replace("|", " ").trim();
         if (guest.isEmpty()) {
             System.out.println("Guest name is required.");
             return;

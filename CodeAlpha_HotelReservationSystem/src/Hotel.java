@@ -73,6 +73,38 @@ public class Hotel {
         return String.format("HB%04d", max + 1);
     }
 
+    /**
+     * Adds bookings read from a save file after checking them: every room must exist, guest counts
+     * must fit the room, and no two active bookings may overlap on the same room.
+     * Nothing is added if any booking is invalid.
+     */
+    public void loadBookings(List<Booking> loaded) {
+        List<Booking> accepted = new ArrayList<>(bookings);
+        for (Booking b : loaded) {
+            Room room = getRoom(b.getRoomNumber());
+            if (room == null) {
+                throw new IllegalArgumentException("Booking " + b.getId() + " uses unknown room " + b.getRoomNumber() + ".");
+            }
+            if (!b.getCheckOut().isAfter(b.getCheckIn())) {
+                throw new IllegalArgumentException("Booking " + b.getId() + " has check-out before check-in.");
+            }
+            if (b.getGuestCount() > room.getCategory().getCapacity()) {
+                throw new IllegalArgumentException("Booking " + b.getId() + " has too many guests for room " + b.getRoomNumber() + ".");
+            }
+            if (b.isActive()) {
+                for (Booking other : accepted) {
+                    if (other.getRoomNumber() == b.getRoomNumber() && other.overlaps(b.getCheckIn(), b.getCheckOut())) {
+                        throw new IllegalArgumentException("Bookings " + other.getId() + " and " + b.getId()
+                                + " overlap on room " + b.getRoomNumber() + ".");
+                    }
+                }
+            }
+            accepted.add(b);
+        }
+        bookings.clear();
+        bookings.addAll(accepted);
+    }
+
     public Booking book(String guest, Room room, int guestCount, LocalDate in, LocalDate out,
                         PaymentMethod method, String paymentRef) {
         validateDateRange(in, out);
