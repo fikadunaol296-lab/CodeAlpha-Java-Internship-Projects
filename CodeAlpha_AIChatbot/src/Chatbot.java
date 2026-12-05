@@ -135,6 +135,9 @@ public class Chatbot {
     }
 
     private String fill(String response) {
+        if (userName == null) {
+            response = response.replace(" {name}", "").replace("{name}", "there");
+        }
         return response
                 .replace("{name}", userName == null ? "there" : userName)
                 .replace("{time}", LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")))
@@ -144,8 +147,10 @@ public class Chatbot {
     // ---------------- Learning ----------------
 
     private String learn(String question, String answer) {
-        if (TextProcessor.process(question).isEmpty()) {
-            return "That question is too short for me to learn from.";
+        if (TextProcessor.process(question).isEmpty()
+                || question.replaceAll("[^A-Za-z0-9]", "").length() < 3
+                || answer.replaceAll("[^A-Za-z0-9]", "").length() < 2) {
+            return "That question or answer is too short for me to learn from.";
         }
         kb.add("learned" + (++learnedCount), List.of(question), List.of(answer));
         rebuildIndex();
