@@ -81,6 +81,17 @@ public class DataStore {
             }
         }
 
+        if (!Double.isFinite(start) || start <= 0) throw new IllegalArgumentException("Starting cash must be positive.");
+        if (!Double.isFinite(cash) || cash < 0) throw new IllegalArgumentException("Cash cannot be negative.");
+        if (!Double.isFinite(realized)) throw new IllegalArgumentException("Realized profit is invalid.");
+        if (day < 0) throw new IllegalArgumentException("Day cannot be negative.");
+        for (String[] p : holds) {
+            int qty = Integer.parseInt(p[2]);
+            double avg = Double.parseDouble(p[3]);
+            if (market.get(p[1]) == null) throw new IllegalArgumentException("Unknown stock in holdings: " + p[1]);
+            if (qty <= 0 || !Double.isFinite(avg) || avg <= 0) throw new IllegalArgumentException("Invalid holding: " + p[1]);
+        }
+
         User user = new User(name, start, cash, realized);
         for (String[] p : holds) {
             user.getHoldings().put(p[1], new Holding(p[1], Integer.parseInt(p[2]), Double.parseDouble(p[3])));
